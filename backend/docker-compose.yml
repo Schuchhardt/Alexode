@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  voice-agent:
+    build: .
+    image: voice-agent:latest
+    container_name: voice-agent
+
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+
+    environment:
+      # ── Required ──────────────────────────────────────────────────────────
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+
+      # ── Optional — override to change behaviour ───────────────────────────
+      ANTHROPIC_MODEL:   ${ANTHROPIC_MODEL:-claude-sonnet-5}
+      WHISPER_MODEL:     ${WHISPER_MODEL:-small}
+      TTS_ENGINE:        ${TTS_ENGINE:-piper}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-EXAVITQu4vr4xnSDxMaL}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-120}
+      PORT:              ${PORT:-8000}
+
+      # Paths inside the container
+      PIPER_EXECUTABLE:  /piper/piper
+      PIPER_VOICE_MODEL: /piper/voices/en_US-lessac-medium.onnx
+      MCP_CONFIG_PATH:   /app/mcp_config.json
+
+    volumes:
+      # Mount Piper binary + voice models from the host (download separately,
+      # see README for instructions)
+      - ${PIPER_DIR:-./piper}:/piper:ro
+
+      # Override mcp_config.json without rebuilding the image
+      - ${MCP_CONFIG:-./mcp_config.json}:/app/mcp_config.json:ro
+
+    restart: unless-stopped
+
+    # Whisper model cache — survives container restarts
+    volumes:
+      - whisper_cache:/root/.cache/huggingface
+
+volumes:
+  whisper_cache:
