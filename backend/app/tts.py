@@ -10,12 +10,16 @@ The engine is selected by the TTS_ENGINE environment variable.
 Both functions return raw audio bytes (WAV by default, MP3 for ElevenLabs).
 """
 
-import io
 import logging
 import subprocess
 import tempfile
 import time
 from pathlib import Path
+
+try:
+    import httpx as _httpx  # type: ignore
+except ImportError:
+    _httpx = None  # type: ignore[assignment]
 
 from .config import settings
 
@@ -74,10 +78,8 @@ def _synthesize_elevenlabs(text: str) -> bytes:
     """
     Call the ElevenLabs REST API to synthesize text and return MP3 bytes.
     """
-    try:
-        import httpx  # type: ignore
-    except ImportError as exc:
-        raise ImportError("httpx is required for ElevenLabs TTS: pip install httpx") from exc
+    if _httpx is None:
+        raise ImportError("httpx is required for ElevenLabs TTS: pip install httpx")
 
     if not settings.ELEVENLABS_API_KEY:
         raise ValueError("ELEVENLABS_API_KEY is not set.")
@@ -95,7 +97,7 @@ def _synthesize_elevenlabs(text: str) -> bytes:
     }
 
     t0 = time.perf_counter()
-    with httpx.Client(timeout=30) as client:
+    with _httpx.Client(timeout=30) as client:
         response = client.post(url, headers=headers, json=payload)
         response.raise_for_status()
 

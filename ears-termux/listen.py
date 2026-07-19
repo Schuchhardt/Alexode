@@ -32,7 +32,14 @@ from typing import Optional
 
 import numpy as np
 import requests
-import sounddevice as sd
+
+try:
+    import sounddevice as sd
+except ImportError as _sd_err:
+    raise ImportError(
+        "sounddevice is required: pip install sounddevice\n"
+        "On Termux you also need: pkg install portaudio"
+    ) from _sd_err
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 
