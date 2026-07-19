@@ -1,0 +1,6 @@
+{
+  "backend_url": "https://mi-backend.example.com",
+  "wakeword_model": "hey_jarvis",
+  "sample_rate": 16000,
+  "silence_timeout_ms": 1500
+}

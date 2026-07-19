@@ -1,0 +1,9 @@
+{
+  "mcp_servers": [
+    {
+      "type": "url",
+      "url": "https://mi-servidor-mcp.example.com/sse",
+      "name": "mis-herramientas"
+    }
+  ]
+}
