@@ -24,6 +24,21 @@ Asistente de voz personal tipo Alexa/Google Home con:
                                                           └──────────────────────┘
 ```
 
+## Seguridad de la red de casa
+
+El backend vive en tu LAN y el "oído" le habla por WiFi, así que la red es parte
+del sistema. En [`netaudit/`](netaudit/) hay una herramienta de auditoría sin
+dependencias que mide tu red (DNS, bufferbloat, canales WiFi, exposición del
+router) y entrega acciones priorizadas:
+
+```bash
+cd netaudit && python3 -m netaudit run
+```
+
+El plan de endurecimiento está en [`netaudit/HARDENING.md`](netaudit/HARDENING.md),
+e incluye los tres arreglos pendientes del backend: token compartido en
+`/interact`, publicar el puerto solo en la interfaz de confianza, y TLS.
+
 ## Estructura de carpetas
 
 ```
